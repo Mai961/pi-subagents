@@ -1,6 +1,6 @@
 ---
 name: agent-briefs
-description: How to use Pi subagents. Covers the two ways to split a job (hand off the pieces, or do the core yourself and send out errands), the three child roles, the models to choose from, and what a brief needs. Read at the start of any job that is more than a quick answer.
+description: How to use Pi subagents. Covers when to work on your own and the two ways to split a job (hand off the pieces, or do the core yourself and send out errands), the three child roles, the models to choose from, and what a brief needs. Read the first time a request needs more than a quick answer, and ask its approach question again at every request.
 ---
 
 # Pi Agent Briefs
@@ -21,7 +21,13 @@ This applies to whoever is reading it: the main session, or a child that can dis
 - A handoff is a short question and a short answer, and the cheapest models can do it.
 - The cost is that it is mostly serial, and it only works if you actually send the errands out. Reading bulky material into your own context and then handing the core to a cold child is the worst of both.
 
-Choose per job, and mix them when that fits. Either way, raw material you only need a conclusion from belongs in a child's context, not yours.
+Working on your own, with no child, is a fair third choice for a small or tightly connected piece.
+
+A child need not be one-shot. You can message a running child (`steer`) and continue one that has finished (`resume`). Work that runs over many rounds, such as a debugging loop or getting a test suite to pass, can then live in that child's context, not yours. Each follow-up costs a hop.
+
+Choose per request, not per session, and ask the question again each time. A session that rightly starts on its own often reaches work that should go out: probing code you have not read, a long test or debug loop, a self-contained sub-job, a review. Ask again when a request turns out bigger than it looked. Mix the ways when that fits.
+
+On your own stops being the right choice once there is bulky material you only need a conclusion from: that belongs in a child's context, not yours. Getting oriented in a project or a pile of notes is the usual first errand: ask a child for the summary and the paths, then open only the files you will change.
 
 Do not launch a child before you know what you are asking it. Size a job by the question, not by the volume of material: an audit is one child with a sampling plan unless full coverage is asked for.
 
@@ -29,7 +35,7 @@ Do not launch a child before you know what you are asking it. Size a job by the 
 
 These choices are audited later, so record them where the transcript keeps them. One line each:
 
-- Before you start a job, write `Approach: <top-down | bottom-up | on my own>, because <reason>.`
+- At every request that needs more than a quick answer, write `Approach: <top-down | bottom-up | on my own>, because <reason>.` Decide it fresh each time; do not carry the last answer over. Write it again if you switch approach partway through a request.
 - Begin every brief with `Why: <model>:<level>, because <reason>.`
 
 ## Roles
@@ -76,7 +82,7 @@ The roles already report answer-first, with `path:line` citations and confirmed-
 
 Treat a child's output as evidence, not authority. Before relying on a conclusion, check the evidence it rests on: read the cited lines or output, and confirm the report answers the done-condition.
 
-- A review is always a fresh child, never the one that did the work. For a claim everything rests on, brief it to refute that claim and end with `VERDICT: REFUTED | STANDS | UNDECIDED`.
+- When a piece of work has changed something, have a fresh child review it. A review is always a fresh child, never whoever did the work, so work you did yourself needs one dispatched. For a claim everything rests on, brief it to refute that claim and end with `VERDICT: REFUTED | STANDS | UNDECIDED`.
 - One clean review ends the cycle. Batch every blocking finding into one fix; do not re-review for polish.
 - For three or more dispatches, keep a short ledger outside the tracked repository: objective, verified claims with citations, decisions, run status, open questions. Re-read it after compaction.
 
