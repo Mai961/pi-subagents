@@ -48,14 +48,16 @@ Roles are defined by what a child may do, not by the job. The job is whatever yo
 
 Pick the lowest role that can finish the job. An investigation that needs to run something is a `runner`, not a `reader`. Nesting stops two levels below the main session; at the limit the runtime refuses the call and you finish the work yourself.
 
-Model and thinking level are your call per dispatch: the cheapest, fastest combination that will still get this task right. Pass `model: "<id>:<level>"` using one of these ids exactly, never one from memory, or omit `model` to run the role as defined:
+Apart from a review (below), model and thinking level are your call per dispatch: the cheapest, fastest combination that will still get this task right. Pass `model: "<id>:<level>"` using one of these ids exactly, never one from memory, or omit `model` to run the role as defined:
 
 - `anthropic/claude-haiku-5-5`: cheapest and quickest (1/40 to 1/8 of Opus's price). Lookups, listings, mechanical edits with an exact target.
 - `anthropic/claude-sonnet-5-5`: half of Opus's price. Routine, well-specified implementation, test runs, straightforward probes.
-- `anthropic/claude-opus-5-5`: the usual worker. Multi-file implementation, investigations, correctness review.
-- `anthropic/claude-fable-5-2`: strongest, twice Opus's price. The hardest root-cause hunts, reviews of load-bearing claims, design and tidiness judgement.
+- `anthropic/claude-opus-5-5`: the usual worker. Multi-file implementation, investigations.
+- `anthropic/claude-fable-5-2`: strongest, twice Opus's price. The hardest root-cause hunts and design judgement.
 
-Thinking level runs from `low` to `max`; `high` is enough for most work, root-cause hunts included.
+A review is the one case where model and thinking level are not your call. For every review, whichever role it uses and whoever dispatches it, pass `model: "google-vertex/gemini-4-neon:xhigh"` (Gemini 4 Neon, three quarters of Opus's price). Never omit `model` on a review: the roles default to Opus at `high`.
+
+For everything else, thinking level runs from `low` to `max`; `high` is enough for most work, root-cause hunts included.
 
 ## Briefs
 
@@ -82,7 +84,7 @@ The roles already report answer-first, with `path:line` citations and confirmed-
 
 Treat a child's output as evidence, not authority. Before relying on a conclusion, check the evidence it rests on: read the cited lines or output, and confirm the report answers the done-condition.
 
-- When a piece of work has changed something, have a fresh child review it. A review is always a fresh child, never whoever did the work, so work you did yourself needs one dispatched. For a claim everything rests on, brief it to refute that claim and end with `VERDICT: REFUTED | STANDS | UNDECIDED`.
+- When a piece of work has changed something, have a fresh child review it, on the review model named under Roles. A review is always a fresh child, never whoever did the work, so work you did yourself needs one dispatched. For a claim everything rests on, whether or not anything was changed, brief the review to refute that claim and end with `VERDICT: REFUTED | STANDS | UNDECIDED`.
 - One clean review ends the cycle. Batch every blocking finding into one fix; do not re-review for polish.
 - For three or more dispatches, keep a short ledger outside the tracked repository: objective, verified claims with citations, decisions, run status, open questions. Re-read it after compaction.
 
@@ -90,7 +92,7 @@ Treat a child's output as evidence, not authority. Before relying on a conclusio
 
 - A `failed` status or a "Background task failed" notice is not proof of a transport failure. Read the run's `meta.json` `acceptance` block first. "Acceptance rejected: ... evidence missing" means the child finished and its report missed the evidence checklist. Judge the child on its output.
 - Never pass an explicit acceptance level to a `reader` or `runner`. `checked` and `verified` demand write-task evidence they cannot supply.
-- When the runtime says a review is required "by reviewer", dispatch a fresh `reader` or `runner` for it; no role has that name.
+- When the runtime says a review is required "by reviewer", dispatch a fresh `reader` or `runner` for it, on the review model; no role has that name.
 - A resumed run keeps the model and thinking level it started with. Changing either needs a fresh launch.
 - A brief containing `release`, `migration`, `migrate`, `security`, `data-loss`, `destructive`, `post-review` or `fix pass` is treated as risky and forces a review. Avoid those words in a routine brief, or expect it.
 - Do not launch a nested `pi` from a child's shell, and do not leave orchestration prompt files where a child works; a nested session can start re-orchestrating the same job.
